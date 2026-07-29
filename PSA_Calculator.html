@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSA – Perfect Sensitivity</title>
+    <style>
+        /* ----- RESET & GLOBAL ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0b16;
+            color: #e4e4f0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 720px;
+            width: 100%;
+            background: #14142a;
+            border-radius: 28px;
+            padding: 32px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            border: 1px solid #2a2a4a;
+            transition: all 0.2s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #2a2a4a;
+            padding-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header h1 {
+            font-weight: 600;
+            font-size: 1.7rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #b0b0ff, #7a7aff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .badge {
+            background: #2a2a4a;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #a0a0d0;
+            letter-spacing: 0.3px;
+            border: 1px solid #3a3a5a;
+        }
+
+        .lang-toggle {
+            background: transparent;
+            border: 1px solid #4a4a7a;
+            color: #c0c0f0;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .lang-toggle:hover {
+            background: #2a2a50;
+            border-color: #6c6cff;
+        }
+
+        .config-section {
+            background: #1c1c34;
+            border-radius: 18px;
+            padding: 24px 22px;
+            margin-bottom: 28px;
+            border: 1px solid #2e2e50;
+        }
+
+        .config-section h2 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #b0b0e0;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1 1 160px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #8a8aba;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            background: #0f0f22;
+            border: 1px solid #33335a;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            color: #f0f0ff;
+            outline: none;
+            transition: border 0.2s;
+            width: 100%;
+        }
+
+        .form-group input:focus {
+            border-color: #6c6cff;
+            box-shadow: 0 0 0 3px rgba(108, 108, 255, 0.15);
+        }
+
+        .form-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .form-group input[type="number"]::-webkit-outer-spin-button,
+        .form-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .btn-primary {
+            background: #6c6cff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 28px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.3px;
+            flex: 0 0 auto;
+        }
+
+        .btn-primary:hover {
+            background: #7c7cff;
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-choice {
+            background: #1e1e3a;
+            border: 1px solid #3a3a62;
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #d0d0ff;
+            cursor: pointer;
+            transition: all 0.15s;
+            min-width: 120px;
+        }
+
+        .btn-choice:hover {
+            background: #2c2c52;
+            border-color: #6c6cff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 108, 255, 0.15);
+        }
+        .btn-choice:active {
+            transform: scale(0.96);
+        }
+
+        .btn-choice .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .btn-choice .label {
+            font-size: 0.75rem;
+            color: #8a8aba;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .progress-area {
+            display: none;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .round-card {
+            background: #1c1c34;
+            border-radius: 18px;
+            padding: 22px 24px;
+            border: 1px solid #2e2e50;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .round-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .round-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #d0d0ff;
+        }
+        .round-title small {
+            font-weight: 400;
+            color: #7a7aaa;
+            font-size: 0.8rem;
+            margin-left: 8px;
+        }
+
+        .round-info {
+            background: #0f0f22;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: #8a8aba;
+            border: 1px solid #2a2a4a;
+        }
+
+        .round-mid {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #b0b0d0;
+            margin: 6px 0 12px;
+            background: #0f0f22;
+            padding: 6px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 1px solid #2a2a4a;
+        }
+
+        .round-values {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin: 12px 0 6px;
+        }
+
+        .choice-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .history-list {
+            margin-top: 20px;
+            border-top: 1px solid #2a2a4a;
+            padding-top: 16px;
+        }
+
+        .history-list .history-header {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #8a8aba;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #1e1e38;
+            color: #b0b0d0;
+        }
+
+        .history-item .round-num {
+            color: #7a7aaa;
+            font-weight: 500;
+        }
+        .history-item .chosen {
+            color: #7c7cff;
+            font-weight: 600;
+        }
+
+        .result-box {
+            background: #1c1c34;
+            border-radius: 18px;
+            padding: 24px;
+            margin-top: 20px;
+            border: 1px solid #4a4a7a;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-box .final-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #b0b0ff;
+            letter-spacing: -0.5px;
+            margin: 8px 0 4px;
+        }
+
+        .result-box .final-label {
+            font-size: 0.8rem;
+            color: #8a8aba;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-box .btn-reset {
+            margin-top: 18px;
+            background: transparent;
+            border: 1px solid #4a4a7a;
+            border-radius: 40px;
+            padding: 8px 24px;
+            color: #b0b0d0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .result-box .btn-reset:hover {
+            background: #2a2a50;
+            border-color: #6c6cff;
+        }
+
+        /* ----- SELECTOR DE JUEGOS ----- */
+        .game-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0 8px;
+        }
+        .game-btn {
+            background: #1e1e3a;
+            border: 1px solid #3a3a62;
+            border-radius: 30px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #b0b0d0;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            letter-spacing: 0.3px;
+        }
+        .game-btn:hover {
+            background: #2c2c52;
+            border-color: #6c6cff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 108, 255, 0.1);
+        }
+        .game-btn.active {
+            background: #6c6cff;
+            border-color: #6c6cff;
+            color: #fff;
+        }
+        .game-btn .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            width: 240px;
+            background: #0f0f22;
+            color: #d0d0f0;
+            text-align: left;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #3a3a6a;
+            position: absolute;
+            z-index: 100;
+            bottom: calc(100% + 12px);
+            left: 50%;
+            transform: translateX(-50%);
+            transition: opacity 0.2s, visibility 0.2s;
+            font-weight: 400;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .game-btn .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #3a3a6a;
+        }
+        .game-btn:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .text-muted {
+            color: #7a7aaa;
+            font-size: 0.75rem;
+        }
+        .mt-2 {
+            margin-top: 12px;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 550px) {
+            .app {
+                padding: 20px 16px;
+            }
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 14px;
+            }
+            .form-group {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+            .btn-primary {
+                width: 100%;
+                justify-content: center;
+            }
+            .round-values {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .choice-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-choice {
+                width: 100%;
+            }
+            .round-mid {
+                display: block;
+                text-align: center;
+            }
+            .game-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .game-btn .tooltip {
+                width: 200px;
+                left: 0;
+                transform: translateX(0);
+                bottom: calc(100% + 8px);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0b16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3a3a62;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5a5a8a;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-left">
+                <h1>PSA</h1>
+                <span class="badge" id="badgeText">v1.0 · dark</span>
+            </div>
+            <button class="lang-toggle" id="langToggle">EN / ES</button>
+        </header>
+
+        <!-- CONFIGURATION -->
+        <section class="config-section" id="configSection">
+            <h2 id="configTitle">Initial Setup</h2>
+
+            <!-- Selector de juegos -->
+            <div style="margin-bottom: 12px;">
+                <label style="font-size:0.75rem; font-weight:500; color:#8a8aba; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:8px;" id="gameLabel">Game mode</label>
+                <div class="game-selector" id="gameSelector">
+                    <button class="game-btn active" data-game="cs" id="gameCS">
+                        CS:GO/CS2
+                        <span class="tooltip">Sensibilidad estándar (1.0–3.0 aprox). Método PSA sin escalado.</span>
+                    </button>
+                    <button class="game-btn" data-game="valorant" id="gameVAL">
+                        Valorant
+                        <span class="tooltip">Sensibilidad baja (0.2–1.0). La base se multiplica ×10 y el resultado se divide ÷10.</span>
+                    </button>
+                    <button class="game-btn" data-game="cod" id="gameCOD">
+                        Call of Duty
+                        <span class="tooltip">Sensibilidad media (2.0–8.0). Método PSA sin escalado.</span>
+                    </button>
+                    <button class="game-btn" data-game="other" id="gameOther">
+                        Otros
+                        <span class="tooltip">Cualquier otro juego. Se usa el método PSA estándar sin escalado.</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label id="baseLabel" for="baseSens">Base sensitivity</label>
+                    <input type="number" id="baseSens" value="1.0" step="0.01" min="0.01" />
+                </div>
+                <div class="form-group">
+                    <label id="roundsLabel" for="roundsCount">Attempts (1-20)</label>
+                    <input type="number" id="roundsCount" value="4" min="1" max="20" step="1" />
+                </div>
+                <button class="btn-primary" id="startBtn">Start</button>
+            </div>
+            <p class="text-muted mt-2" id="hintText">
+                Enter your base sensitivity and the number of rounds. Each round will ask you to choose between two values.
+            </p>
+        </section>
+
+        <!-- PROGRESS AREA -->
+        <div class="progress-area" id="progressArea">
+            <div id="roundContainer"></div>
+
+            <!-- History -->
+            <div class="history-list" id="historyContainer">
+                <div class="history-header" id="historyTitle">History</div>
+                <div id="historyItems"></div>
+            </div>
+
+            <!-- Result -->
+            <div class="result-box" id="resultBox">
+                <div class="final-label" id="resultLabel">Perfect sensitivity</div>
+                <div class="final-value" id="finalValue">0.00</div>
+                <button class="btn-reset" id="resetBtn">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- I18N DICTIONARY -----
+            const i18n = {
+                en: {
+                    configTitle: 'Initial Setup',
+                    baseLabel: 'Base sensitivity',
+                    roundsLabel: 'Attempts (1-20)',
+                    startBtn: 'Start',
+                    hint: 'Enter your base sensitivity and the number of rounds. Each round will ask you to choose between two values.',
+                    historyTitle: 'History',
+                    resultLabel: 'Perfect sensitivity',
+                    resetBtn: 'Reset',
+                    roundPrefix: 'Round',
+                    factorPrefix: 'factor',
+                    chooseHint: 'Choose the most comfortable',
+                    lowLabel: 'LOW',
+                    highLabel: 'HIGH',
+                    completed: 'Completed',
+                    alertBase: 'Please enter a valid base sensitivity (greater than 0).',
+                    alertRounds: 'The number of attempts must be between 1 and 20.',
+                    badge: 'v1.0 · dark',
+                    currentBase: 'Current base',
+                    gameLabel: 'Game mode'
+                },
+                es: {
+                    configTitle: 'Configuración inicial',
+                    baseLabel: 'Sensibilidad base',
+                    roundsLabel: 'Intentos (1-20)',
+                    startBtn: 'Iniciar',
+                    hint: 'Introduce tu sensibilidad base y el número de rondas. Cada ronda te pedirá elegir entre dos valores.',
+                    historyTitle: 'Historial',
+                    resultLabel: 'Sensibilidad perfecta',
+                    resetBtn: 'Reiniciar',
+                    roundPrefix: 'Ronda',
+                    factorPrefix: 'factor',
+                    chooseHint: 'Elige el más cómodo',
+                    lowLabel: 'BAJO',
+                    highLabel: 'ALTO',
+                    completed: 'Completado',
+                    alertBase: 'Por favor, introduce una sensibilidad base válida (mayor que 0).',
+                    alertRounds: 'El número de intentos debe estar entre 1 y 20.',
+                    badge: 'v1.0 · dark',
+                    currentBase: 'Base actual',
+                    gameLabel: 'Modo de juego'
+                }
+            };
+
+            let currentLang = 'es';
+
+            // ----- DOM REFS -----
+            const configSection = document.getElementById('configSection');
+            const progressArea = document.getElementById('progressArea');
+            const roundContainer = document.getElementById('roundContainer');
+            const historyItems = document.getElementById('historyItems');
+            const resultBox = document.getElementById('resultBox');
+            const finalValue = document.getElementById('finalValue');
+            const startBtn = document.getElementById('startBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const baseInput = document.getElementById('baseSens');
+            const roundsInput = document.getElementById('roundsCount');
+            const langToggle = document.getElementById('langToggle');
+            const gameSelector = document.getElementById('gameSelector');
+
+            const configTitle = document.getElementById('configTitle');
+            const baseLabel = document.getElementById('baseLabel');
+            const roundsLabel = document.getElementById('roundsLabel');
+            const hintText = document.getElementById('hintText');
+            const historyTitle = document.getElementById('historyTitle');
+            const resultLabel = document.getElementById('resultLabel');
+            const resetBtnText = document.getElementById('resetBtn');
+            const gameLabel = document.getElementById('gameLabel');
+
+            // ----- STATE -----
+            let state = {
+                base: 1.0,
+                totalRounds: 4,
+                currentRound: 0,
+                currentBase: 1.0,
+                history: [],
+                finished: false,
+                running: false,
+                currentLow: 0,
+                currentHigh: 0,
+                gameMode: 'cs', // 'cs', 'valorant', 'cod', 'other'
+                scaleFactor: 1,   // para Valorant será 10, otros 1
+                rawResult: null   // resultado sin desescalar (para mostrar en el historial)
+            };
+
+            function roundTo(n, decimals = 4) {
+                return parseFloat(n.toFixed(decimals));
+            }
+
+            function getFactor(round) {
+                return Math.pow(0.5, round);
+            }
+
+            function t(key) {
+                return i18n[currentLang][key] || key;
+            }
+
+            function updateStaticTexts() {
+                configTitle.textContent = t('configTitle');
+                baseLabel.textContent = t('baseLabel');
+                roundsLabel.textContent = t('roundsLabel');
+                startBtn.textContent = t('startBtn');
+                hintText.textContent = t('hint');
+                historyTitle.textContent = t('historyTitle');
+                resultLabel.textContent = t('resultLabel');
+                resetBtnText.textContent = t('resetBtn');
+                document.getElementById('badgeText').textContent = t('badge');
+                langToggle.textContent = currentLang === 'es' ? 'EN / ES' : 'ES / EN';
+                gameLabel.textContent = t('gameLabel');
+            }
+
+            // ----- GAME MODE SELECTION -----
+            const gameButtons = gameSelector.querySelectorAll('.game-btn');
+            gameButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    gameButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    state.gameMode = this.dataset.game;
+                    // Actualizar factor de escala según modo
+                    if (state.gameMode === 'valorant') {
+                        state.scaleFactor = 10;
+                    } else {
+                        state.scaleFactor = 1;
+                    }
+                });
+                // Inicializar con el activo
+                if (btn.classList.contains('active')) {
+                    state.gameMode = btn.dataset.game;
+                    state.scaleFactor = state.gameMode === 'valorant' ? 10 : 1;
+                }
+            });
+
+            // ----- RENDER ROUND -----
+            function renderRound(roundNum, low, high) {
+                const card = document.createElement('div');
+                card.className = 'round-card';
+                card.id = `round-${roundNum}`;
+
+                const factor = getFactor(roundNum);
+                let factorDisplay;
+                if (roundNum === 1) {
+                    factorDisplay = `×0.5 / ×1.5 (factor ${factor.toFixed(4)})`;
+                } else {
+                    factorDisplay = `± ${factor.toFixed(4)}`;
+                }
+
+                const prefix = t('roundPrefix');
+                const factorLabel = t('factorPrefix');
+                const currentBaseLabel = t('currentBase');
+                // Mostrar la base actual (punto medio) en la escala del juego (desescalada si Valorant)
+                let displayBase = state.currentBase;
+                if (state.gameMode === 'valorant') {
+                    displayBase = state.currentBase / state.scaleFactor;
+                }
+                const baseShow = roundTo(displayBase, 4);
+
+                card.innerHTML = `
+                    <div class="round-header">
+                        <span class="round-title">${prefix} ${roundNum} <small>${factorLabel} ${factorDisplay}</small></span>
+                        <span class="round-info" id="roundInfoStatus">${t('chooseHint')}</span>
+                    </div>
+                    <div class="round-mid">${currentBaseLabel}: ${baseShow}</div>
+                    <div class="round-values">
+                        <div style="text-align:center; flex:1;">
+                            <div style="font-size:0.7rem; color:#8a8aba; letter-spacing:0.5px;">${t('lowLabel')}</div>
+                            <div style="font-size:2rem; font-weight:700; color:#b0b0ff;">${low.toFixed(4)}</div>
+                        </div>
+                        <div style="text-align:center; flex:1;">
+                            <div style="font-size:0.7rem; color:#8a8aba; letter-spacing:0.5px;">${t('highLabel')}</div>
+                            <div style="font-size:2rem; font-weight:700; color:#b0b0ff;">${high.toFixed(4)}</div>
+                        </div>
+                    </div>
+                    <div class="choice-buttons" data-round="${roundNum}" data-low="${low}" data-high="${high}">
+                        <button class="btn-choice choice-btn" data-choice="bajo">
+                            <span class="value">${low.toFixed(4)}</span>
+                            <span class="label">${t('lowLabel')}</span>
+                        </button>
+                        <button class="btn-choice choice-btn" data-choice="alto">
+                            <span class="value">${high.toFixed(4)}</span>
+                            <span class="label">${t('highLabel')}</span>
+                        </button>
+                    </div>
+                `;
+
+                const btns = card.querySelectorAll('.choice-btn');
+                btns.forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        if (state.finished || !state.running) return;
+                        const choice = this.dataset.choice;
+                        const round = parseInt(this.closest('.choice-buttons').dataset.round);
+                        const lowVal = parseFloat(this.closest('.choice-buttons').dataset.low);
+                        const highVal = parseFloat(this.closest('.choice-buttons').dataset.high);
+                        handleChoice(round, choice, lowVal, highVal);
+                    });
+                });
+
+                return card;
+            }
+
+            // ----- HANDLE CHOICE (CORREGIDO) -----
+            function handleChoice(round, choice, low, high) {
+                if (state.finished || !state.running) return;
+                if (round !== state.currentRound) return;
+
+                const isLow = choice === 'bajo';
+                const chosenValue = isLow ? low : high;
+
+                state.history.push({
+                    round: round,
+                    low: low,
+                    high: high,
+                    choice: choice,
+                    chosenValue: chosenValue
+                });
+
+                const isLast = (round === state.totalRounds);
+                let newBase = state.currentBase;
+                let finalResult = null;
+
+                const currentFactor = getFactor(round);
+
+                if (!isLast) {
+                    newBase = isLow ? state.currentBase - currentFactor : state.currentBase + currentFactor;
+                    newBase = roundTo(newBase);
+                    state.currentBase = newBase;
+                } else {
+                    if (round === 1) {
+                        finalResult = chosenValue;
+                    } else {
+                        finalResult = isLow ? state.currentBase - currentFactor : state.currentBase + currentFactor;
+                        finalResult = roundTo(finalResult);
+                    }
+                    state.finished = true;
+                    state.running = false;
+                }
+
+                if (!isLast) {
+                    state.history[state.history.length - 1].newBase = newBase;
+                } else {
+                    state.history[state.history.length - 1].newBase = finalResult;
+                    state.rawResult = finalResult;
+                }
+
+                updateHistory();
+                if (isLast) {
+                    // Desescalar si Valorant
+                    let displayResult = finalResult;
+                    if (state.gameMode === 'valorant') {
+                        displayResult = finalResult / state.scaleFactor;
+                    }
+                    showResult(displayResult);
+                } else {
+                    state.currentRound = round + 1;
+                    renderNextRound();
+                }
+            }
+
+            // ----- RENDER NEXT ROUND -----
+            function renderNextRound() {
+                const r = state.currentRound;
+                let low, high;
+                const factor = getFactor(r);
+
+                if (r === 1) {
+                    low = state.base * 0.5;
+                    high = state.base * 1.5;
+                } else {
+                    low = state.currentBase - factor;
+                    high = state.currentBase + factor;
+                }
+                low = roundTo(low);
+                high = roundTo(high);
+
+                state.currentLow = low;
+                state.currentHigh = high;
+
+                const oldCard = document.getElementById(`round-${r-1}`);
+                if (oldCard) oldCard.remove();
+
+                const card = renderRound(r, low, high);
+                roundContainer.appendChild(card);
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // ----- UPDATE HISTORY -----
+            function updateHistory() {
+                let html = '';
+                const prefix = t('roundPrefix');
+                const lowLabel = t('lowLabel');
+                const highLabel = t('highLabel');
+
+                state.history.forEach(item => {
+                    const choiceLabel = item.choice === 'bajo' ? lowLabel : highLabel;
+                    let newBaseStr = item.newBase !== undefined ? item.newBase.toFixed(4) : '—';
+                    // Si es Valorant, desescalar el newBase para mostrarlo
+                    if (state.gameMode === 'valorant' && item.newBase !== undefined) {
+                        newBaseStr = (item.newBase / state.scaleFactor).toFixed(4);
+                    }
+                    html += `
+                        <div class="history-item">
+                            <span class="round-num">${prefix} ${item.round}</span>
+                            <span>${item.low.toFixed(4)} / ${item.high.toFixed(4)}</span>
+                            <span class="chosen">${choiceLabel} → ${newBaseStr}</span>
+                        </div>
+                    `;
+                });
+                historyItems.innerHTML = html;
+            }
+
+            // ----- SHOW RESULT -----
+            function showResult(value) {
+                finalValue.textContent = value.toFixed(4);
+                resultBox.style.display = 'block';
+                document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+                const statusSpan = document.getElementById('roundInfoStatus');
+                if (statusSpan) statusSpan.textContent = t('completed');
+                const midSpan = document.querySelector('.round-mid');
+                if (midSpan) midSpan.textContent = t('currentBase') + ': ' + value.toFixed(4);
+            }
+
+            // ----- RESET -----
+            function resetApp() {
+                state = {
+                    base: 1.0,
+                    totalRounds: 4,
+                    currentRound: 0,
+                    currentBase: 1.0,
+                    history: [],
+                    finished: false,
+                    running: false,
+                    currentLow: 0,
+                    currentHigh: 0,
+                    gameMode: state.gameMode || 'cs',
+                    scaleFactor: state.gameMode === 'valorant' ? 10 : 1,
+                    rawResult: null
+                };
+                roundContainer.innerHTML = '';
+                historyItems.innerHTML = '';
+                resultBox.style.display = 'none';
+                progressArea.style.display = 'none';
+                configSection.style.display = 'block';
+                baseInput.disabled = false;
+                roundsInput.disabled = false;
+                startBtn.disabled = false;
+                baseInput.value = state.base;
+                roundsInput.value = state.totalRounds;
+                updateStaticTexts();
+                // Actualizar botón activo
+                gameButtons.forEach(b => {
+                    b.classList.remove('active');
+                    if (b.dataset.game === state.gameMode) b.classList.add('active');
+                });
+            }
+
+            // ----- START -----
+            function startProcess() {
+                let baseVal = parseFloat(baseInput.value);
+                const roundsVal = parseInt(roundsInput.value, 10);
+
+                if (isNaN(baseVal) || baseVal <= 0) {
+                    alert(t('alertBase'));
+                    return;
+                }
+                if (isNaN(roundsVal) || roundsVal < 1 || roundsVal > 20) {
+                    alert(t('alertRounds'));
+                    return;
+                }
+
+                // Si es Valorant, escalar la base internamente
+                let effectiveBase = baseVal;
+                if (state.gameMode === 'valorant') {
+                    effectiveBase = baseVal * state.scaleFactor;
+                }
+
+                state.base = effectiveBase;
+                state.totalRounds = roundsVal;
+                state.currentBase = effectiveBase;
+                state.currentRound = 1;
+                state.history = [];
+                state.finished = false;
+                state.running = true;
+
+                configSection.style.display = 'none';
+                progressArea.style.display = 'block';
+                resultBox.style.display = 'none';
+                roundContainer.innerHTML = '';
+                historyItems.innerHTML = '';
+
+                baseInput.disabled = true;
+                roundsInput.disabled = true;
+                startBtn.disabled = true;
+
+                renderNextRound();
+            }
+
+            // ----- APPLY LANGUAGE -----
+            function applyLanguage() {
+                updateStaticTexts();
+
+                if (state.running && !state.finished) {
+                    const currentCard = document.getElementById(`round-${state.currentRound}`);
+                    if (currentCard) {
+                        const low = state.currentLow;
+                        const high = state.currentHigh;
+                        if (low && high) {
+                            const newCard = renderRound(state.currentRound, low, high);
+                            currentCard.replaceWith(newCard);
+                        }
+                    }
+                    updateHistory();
+                } else if (state.finished) {
+                    updateHistory();
+                    const statusSpan = document.getElementById('roundInfoStatus');
+                    if (statusSpan) statusSpan.textContent = t('completed');
+                }
+            }
+
+            // ----- EVENT LISTENERS -----
+            startBtn.addEventListener('click', startProcess);
+            resetBtn.addEventListener('click', resetApp);
+
+            baseInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startProcess(); });
+            roundsInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startProcess(); });
+
+            langToggle.addEventListener('click', () => {
+                currentLang = currentLang === 'es' ? 'en' : 'es';
+                applyLanguage();
+            });
+
+            // Inicializar
+            resetApp();
+        })();
+    </script>
+</body>
+</html>
